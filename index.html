@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dayim WC2026 — Live Bracket</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+:root{--navy:#0A1A5C;--orange:#F37021;--bg:#07102e;--bg2:#0d1d45;--bg3:#112260;--text:#fff;--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.22);--border:rgba(255,255,255,.08);--borderB:rgba(255,255,255,.18);--green:#22c55e;--gold:#f59e0b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+.hdr{background:var(--navy);border-bottom:2px solid var(--orange);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:12px;flex-wrap:wrap;}
+.hdr-logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--orange);line-height:1;}
+.hdr-sub{font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;}
+.hdr-dates{display:flex;gap:20px;}
+.hdr-date{text-align:center;}
+.hdr-date-lbl{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:1px;}
+.hdr-date-val{font-size:14px;font-weight:600;color:var(--orange);}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;display:inline-block;margin-right:6px;vertical-align:middle;}
+.sdot.off{background:var(--faint);animation:none;}
+.stxt{font-size:12px;color:var(--dim);}
+.lupd{font-size:11px;color:var(--faint);margin-top:2px;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ADMIN BAR */
+.abar{background:rgba(243,112,33,.08);border-bottom:1px solid rgba(243,112,33,.2);padding:8px 32px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--orange);}
+.abar.hidden{display:none;}
+.abadge{background:var(--orange);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:3px;text-transform:uppercase;}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 32px;}
+.tbtn{padding:13px 20px;font-size:13px;font-weight:500;color:var(--dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.5px;}
+.tbtn:hover{color:var(--text);}
+.tbtn.act{color:var(--orange);border-bottom-color:var(--orange);}
+
+/* BUTTONS */
+.btn{background:var(--orange);color:#fff;border:none;padding:6px 14px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.btn:hover{opacity:.85;}
+.btnO{background:none;color:var(--dim);border:1px solid var(--borderB);padding:6px 14px;border-radius:5px;font-size:12px;cursor:pointer;transition:all .15s;}
+.btnO:hover{color:var(--text);border-color:var(--dim);}
+.tvbtn{background:rgba(255,255,255,.08);border:1px solid var(--borderB);color:var(--dim);padding:6px 14px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;}
+.tvbtn:hover{background:rgba(255,255,255,.14);color:var(--text);}
+
+/* MAIN */
+.main{padding:24px 32px;}
+.tc{display:none;}
+.tc.act{display:block;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:16px;}
+.sec-title span{color:var(--orange);}
+
+/* LEADERBOARD */
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:24px;}
+.lb-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;position:relative;transition:border-color .2s;}
+.lb-card.alive{border-color:rgba(243,112,33,.35);}
+.lb-card.elim{opacity:.38;}
+.lb-card.champ{border-color:var(--gold);background:rgba(245,158,11,.07);}
+.lb-stg{position:absolute;top:8px;right:10px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:3px;}
+.lb-stg.alive{background:rgba(243,112,33,.18);color:var(--orange);}
+.lb-stg.elim{background:rgba(255,255,255,.05);color:var(--faint);}
+.lb-stg.champ{background:rgba(245,158,11,.2);color:var(--gold);}
+.lb-flag{margin-bottom:6px;}
+.lb-flag img{width:32px;height:24px;border-radius:2px;border:1px solid var(--border);}
+.lb-country{font-size:15px;font-weight:600;margin-bottom:2px;}
+.lb-person{font-size:12px;color:var(--dim);}
+.lb-grp{font-size:11px;color:var(--faint);margin-top:4px;}
+
+/* BRACKET */
+.bwrap{overflow:hidden;padding:0;}
+.bracket-svg-wrap{width:100%;}
+.bracket-svg-wrap svg{width:100%;height:calc(100vh - 185px);display:block;background:var(--bg);}
+
+/* GROUPS */
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+.gcard{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s;}
+.gcard:hover{border-color:var(--borderB);}
+.gheader{background:linear-gradient(90deg,var(--navy) 0%,var(--bg3) 100%);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+.gheader-title{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--orange);}
+.gheader-qual{font-size:10px;color:rgba(34,197,94,.7);letter-spacing:.5px;}
+.gtable{width:100%;font-size:14px;border-collapse:collapse;}
+.gtable th{padding:8px 14px;font-size:11px;color:var(--faint);text-align:center;font-weight:600;letter-spacing:.5px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.15);}
+.gtable th:first-child{text-align:left;padding-left:18px;}
+.gtable td{padding:11px 14px;text-align:center;border-bottom:1px solid var(--border);font-size:14px;}
+.gtable td:first-child{text-align:left;padding-left:18px;}
+.gtable tr:last-child td{border-bottom:none;}
+.gtable tr.qual{background:rgba(34,197,94,.04);}
+.gtable tr.qual td{color:var(--green);}
+.gtable tr.qual td:first-child{border-left:3px solid var(--green);}
+.gtable tr.dr td:first-child{border-left:3px solid var(--orange);}
+.gtable tr:not(.qual).dr td{color:var(--text);}
+.tcell{display:flex;align-items:center;gap:10px;}
+.tcell img{width:26px;height:20px;border-radius:2px;border:1px solid var(--border);}
+.tcell-name{font-size:14px;}
+.tcell-person{font-size:11px;color:var(--orange);margin-top:1px;}
+.pts{font-weight:700;font-size:15px;color:var(--orange);}
+.gd-cell{font-size:13px;color:var(--dim);}
+.qual-badge{font-size:10px;background:rgba(34,197,94,.15);color:var(--green);padding:1px 6px;border-radius:3px;margin-left:6px;}
+
+/* SCHEDULE */
+.slist{display:flex;flex-direction:column;gap:8px;}
+.sday{font-size:12px;font-weight:700;color:var(--orange);letter-spacing:1px;text-transform:uppercase;padding:14px 0 8px;border-bottom:1px solid var(--border);margin-top:8px;}
+.smatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:2px;}
+.smatch{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:0;transition:border-color .15s;}
+.smatch:hover{border-color:var(--borderB);}
+.smatch.live-m{border-color:var(--orange);}
+.smatch.d-m{border-top:3px solid var(--orange);}
+.smatch-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.smatch-grp{background:rgba(243,112,33,.15);color:var(--orange);font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:4px;text-transform:uppercase;}
+.smatch-md{font-size:10px;color:var(--faint);letter-spacing:.5px;}
+.smatch-teams{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.smatch-team{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;text-align:center;}
+.smatch-team img{width:52px;height:39px;border-radius:4px;border:1px solid var(--border);}
+.smatch-team-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.2;}
+.smatch-team-name.win{color:var(--orange);}
+.smatch-team-name.lose{opacity:.4;}
+.smatch-team-person{font-size:10px;color:var(--orange);margin-top:1px;}
+.smatch-vs-block{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;}
+.smatch-score{font-size:28px;font-weight:700;color:var(--text);line-height:1;white-space:nowrap;}
+.smatch-score.live{color:var(--orange);}
+.smatch-score.pending{font-size:20px;color:var(--faint);}
+.smatch-vs{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:1px;}
+.smatch-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:9px;margin-top:2px;}
+.smatch-time{font-size:11px;color:var(--faint);}
+.smatch-venue{font-size:11px;color:var(--faint);text-align:right;}
+/* Admin score inputs inside card */
+.score-inputs{display:flex;align-items:center;gap:6px;}
+.score-inp{width:44px;background:rgba(255,255,255,.1);border:1px solid var(--borderB);color:#fff;padding:6px 4px;border-radius:6px;font-size:20px;font-weight:700;text-align:center;}
+.score-inp:focus{outline:none;border-color:var(--orange);}
+.live-badge-sm{background:var(--orange);color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:3px;text-transform:uppercase;animation:pulse 1.5s infinite;}
+.stag{background:rgba(255,255,255,.07);padding:2px 7px;border-radius:3px;font-size:10px;font-weight:600;color:var(--dim);}
+
+/* SETUP GUIDE */
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;margin-bottom:32px;}
+.setup-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.setup-card-header{background:linear-gradient(90deg,var(--navy),var(--bg3));padding:14px 20px;display:flex;align-items:center;gap:12px;}
+.setup-step-num{width:32px;height:32px;border-radius:50%;background:var(--orange);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.setup-card-title{font-size:15px;font-weight:600;color:var(--text);}
+.setup-card-body{padding:16px 20px;}
+.setup-step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.setup-step:last-child{margin-bottom:0;}
+.setup-step-dot{width:22px;height:22px;border-radius:50%;background:rgba(243,112,33,.15);border:1px solid rgba(243,112,33,.3);color:var(--orange);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.setup-step-text{font-size:13px;color:var(--dim);line-height:1.6;}
+.setup-step-text strong{color:var(--text);}
+.setup-step-text code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:3px;font-size:12px;color:var(--orange);font-family:monospace;}
+.setup-link{display:inline-flex;align-items:center;gap:6px;color:var(--orange);font-size:13px;text-decoration:none;border:1px solid rgba(243,112,33,.3);padding:6px 14px;border-radius:6px;margin-top:8px;transition:all .15s;}
+.setup-link:hover{background:rgba(243,112,33,.1);}
+.setup-note{background:rgba(243,112,33,.07);border:1px solid rgba(243,112,33,.2);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--dim);line-height:1.6;margin-bottom:20px;}
+.setup-note strong{color:var(--orange);}
+.setup-shortcut{display:inline-flex;align-items:center;gap:8px;margin:4px 0;}
+.kbd{background:rgba(255,255,255,.1);border:1px solid var(--borderB);border-radius:4px;padding:2px 8px;font-size:12px;font-family:monospace;color:var(--text);}
+.setup-section-title{font-size:13px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;margin-top:24px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.setup-method{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:12px;}
+.setup-method-title{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.setup-method-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:1px;}
+.badge-live{background:rgba(34,197,94,.15);color:var(--green);}
+.badge-manual{background:rgba(243,112,33,.15);color:var(--orange);}
+.badge-tv{background:rgba(96,165,250,.15);color:#60a5fa;}
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;}
+.moverlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--borderB);border-radius:10px;padding:28px 32px;max-width:480px;width:90%;}
+.modal h3{font-size:18px;margin-bottom:6px;}
+.modal p{font-size:13px;color:var(--dim);margin-bottom:16px;line-height:1.6;}
+.mfield{margin-bottom:12px;}
+.mlbl{font-size:12px;color:var(--dim);margin-bottom:4px;}
+.minput{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--borderB);color:#fff;padding:8px 12px;border-radius:5px;font-size:13px;}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+
+/* SPINNER */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+/* TV MODE */
+body.tv .hdr{padding:18px 48px;}
+body.tv .hdr-logo{font-size:34px;}
+body.tv .main{padding:32px 48px;}
+body.tv .mteam{padding:9px 12px;font-size:14px;}
+body.tv .mteam-flag img{width:26px;height:19px;}
+body.tv .lb-card{padding:16px 18px;}
+body.tv .lb-country{font-size:17px;}
+body.tv .gtable{font-size:13px;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--borderB);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">DAYIM &nbsp;&#124;&nbsp; WC2026</div>
+    <div class="hdr-sub">Sweepstake Live Tracker &nbsp;&middot;&nbsp; 48 Teams &nbsp;&middot;&nbsp; 104 Matches</div>
+  </div>
+  <div class="hdr-dates">
+    <div class="hdr-date"><div class="hdr-date-lbl">Started</div><div class="hdr-date-val">11 Jun 2026</div></div>
+    <div class="hdr-date"><div class="hdr-date-lbl">Final</div><div class="hdr-date-val">19 Jul 2026</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div>
+      <div><span class="sdot off" id="sDot"></span><span class="stxt" id="sTxt">Offline &mdash; static data</span></div>
+      <div class="lupd" id="lupd"></div>
+    </div>
+    <button class="tvbtn" onclick="toggleTV()">&#9634; TV Mode</button>
+    <button class="btn" onclick="openCfg()">&#9881; API Setup</button>
+    <button class="btnO" onclick="toggleAdmin()" id="adminToggleBtn">Admin</button>
+  </div>
+</div>
+
+<!-- ADMIN BAR -->
+<div class="abar hidden" id="abar">
+  <span class="abadge">Admin Mode</span>
+  <span>Schedule tab: type scores directly into each match. Bracket tab: click a team to advance them. Standings update automatically. Shift+A to toggle.</span>
+  <button class="btnO" onclick="resetBracket()" style="margin-left:auto;">Reset Results</button>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tbtn act" onclick="switchTab(this,'leaderboard')">&#127245; Leaderboard</button>
+  <button class="tbtn" onclick="switchTab(this,'bracket')">&#127942; Bracket</button>
+  <button class="tbtn" onclick="switchTab(this,'groups')">&#128202; Groups</button>
+  <button class="tbtn" onclick="switchTab(this,'schedule')">&#128197; Schedule</button>
+  <button class="tbtn" onclick="switchTab(this,'setup')">&#9881; Setup Guide</button>
+</div>
+
+<div class="main">
+  <div class="tc act" id="tc-leaderboard">
+    <div class="sec-title">DAYIM <span>PARTICIPANTS</span></div>
+    <div class="lb-grid" id="lbGrid"></div>
+  </div>
+  <div class="tc" id="tc-bracket">
+    <div class="sec-title">KNOCKOUT <span>BRACKET</span></div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:12px;">
+      <span style="background:rgba(243,112,33,.15);color:var(--orange);padding:2px 8px;border-radius:3px;margin-right:8px;font-size:11px;font-weight:600;">ADMIN</span>
+      Click any team slot to advance them as winner. Click again to undo.
+    </div>
+    <div class="bwrap"><div class="bracket-svg-wrap" id="bracketEl"></div></div>
+  </div>
+  <div class="tc" id="tc-groups">
+    <div class="sec-title">GROUP <span>STANDINGS</span></div>
+    <div class="gg" id="groupsGrid"></div>
+  </div>
+  <div class="tc" id="tc-schedule">
+    <div class="sec-title">MATCH <span>SCHEDULE</span></div>
+    <div class="slist" id="schedList"></div>
+  </div>
+  <div class="tc" id="tc-setup">
+    <div class="sec-title">SETUP <span>GUIDE</span></div>
+    <div id="setupContent"></div>
+  </div>
+</div>
+
+<!-- CONFIG MODAL -->
+<div class="moverlay" id="cfgModal">
+  <div class="modal">
+    <h3>API &amp; Admin Setup</h3>
+    <p>Register free at <strong>worldcup26.ir</strong> to get a JWT token for live scores. Leave blank to use static data and update manually via Admin mode.</p>
+    <div class="mfield">
+      <div class="mlbl">JWT Token (worldcup26.ir)</div>
+      <input class="minput" id="jwtIn" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhMmFiOTE4OWFkMDI4MjY1YjU4NjdhYiIsImlhdCI6MTc4MTE4NDc5MiwiZXhwIjoxNzg4NDQyMzkyfQ.eQeczFG-Ncv82wUJjqbN5TkanhRzvOy0AcIwbqPF_dU" />
+    </div>
+    <div class="mfield">
+      <div class="mlbl">Admin password (protects manual bracket edits)</div>
+      <input class="minput" id="pwIn" type="password" placeholder="Leave blank for no password" />
+    </div>
+    <div class="mbtns">
+      <button class="btnO" onclick="closeCfg()">Cancel</button>
+      <button class="btn" onclick="saveCfg()">Save &amp; Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────
+const DAYIM=[
+  {code:'dz',country:'Algeria',person:'Fatimah Alburi',group:'J'},
+  {code:'ar',country:'Argentina',person:'Noura Althuwaiqeb',group:'J'},
+  {code:'au',country:'Australia',person:'Anas Mushtaq',group:'D'},
+  {code:'at',country:'Austria',person:'Waad Almulla',group:'J'},
+  {code:'be',country:'Belgium',person:'Abdulaziz Almosabeh',group:'G'},
+  {code:'ba',country:'Bosnia & Herzegovina',person:'Naveed Ali',group:'B'},
+  {code:'br',country:'Brazil',person:'Maryam',group:'C'},
+  {code:'cv',country:'Cabo Verde',person:'Atiqurhaman',group:'H'},
+  {code:'ca',country:'Canada',person:'Gulzar Hussain',group:'B'},
+  {code:'co',country:'Colombia',person:'Shaikha Mahfoudh',group:'K'},
+  {code:'cd',country:'Congo DR',person:'Ian Shaw',group:'K'},
+  {code:'ci',country:"Côte d'Ivoire",person:'Naurish Ahmed',group:'E'},
+  {code:'hr',country:'Croatia',person:'Mark Urry',group:'L'},
+  {code:'cw',country:'Curaçao',person:'Sikandar Iqbal',group:'E'},
+  {code:'cz',country:'Czechia',person:'Sakinah Alhussain',group:'A'},
+  {code:'ec',country:'Ecuador',person:'Raheel Iqbal',group:'E'},
+  {code:'eg',country:'Egypt',person:'Safar Kadavath',group:'G'},
+  {code:'gb-eng',country:'England',person:'Simon Rahal',group:'L'},
+  {code:'fr',country:'France',person:'Areej Alkhabbaz',group:'I'},
+  {code:'de',country:'Germany',person:'Mirza Rizwan',group:'E'},
+  {code:'gh',country:'Ghana',person:'Ian Farrell',group:'L'},
+  {code:'ht',country:'Haiti',person:'Abishek Prakash',group:'C'},
+  {code:'ir',country:'Iran',person:'Mofeed Aldarwish',group:'G'},
+  {code:'iq',country:'Iraq',person:'Nixson Jasiah',group:'I'},
+  {code:'jp',country:'Japan',person:'Aboobacker Sidhikh',group:'F'},
+  {code:'jo',country:'Jordan',person:'Andy Carter',group:'J'},
+  {code:'kr',country:'South Korea',person:'Fatin Aldandan',group:'A'},
+  {code:'mx',country:'Mexico',person:'Jamsheer Parakkott',group:'A'},
+  {code:'ma',country:'Morocco',person:'Abdul Rahman',group:'C'},
+  {code:'nl',country:'Netherlands',person:'Abdul Rahim',group:'F'},
+  {code:'nz',country:'New Zealand',person:'Arbaz Sange',group:'G'},
+  {code:'no',country:'Norway',person:'Fatima Kamal',group:'I'},
+  {code:'pa',country:'Panama',person:'Faris Rifan',group:'L'},
+  {code:'py',country:'Paraguay',person:'Deema Alsulaiman',group:'D'},
+  {code:'pt',country:'Portugal',person:'Raham Ali',group:'K'},
+  {code:'qa',country:'Qatar',person:'Imtiyaz Abedi',group:'B'},
+  {code:'sa',country:'Saudi Arabia',person:'Shaima Alghamdi',group:'H'},
+  {code:'gb-sct',country:'Scotland',person:'Asif Kureshi',group:'C'},
+  {code:'sn',country:'Senegal',person:'Sarah Alheleo',group:'I'},
+  {code:'za',country:'South Africa',person:'Fatin Aldandan',group:'A'},
+  {code:'es',country:'Spain',person:'Mohamed Hamith',group:'H'},
+  {code:'se',country:'Sweden',person:'Fiyas Kadavath',group:'F'},
+  {code:'ch',country:'Switzerland',person:'Hussein Tarhini',group:'B'},
+  {code:'tn',country:'Tunisia',person:'Tapas Bera',group:'F'},
+  {code:'tr',country:'Türkiye',person:'Fatimah Alzaher',group:'D'},
+  {code:'us',country:'United States',person:'Rameez Elayedath',group:'D'},
+  {code:'uy',country:'Uruguay',person:'Jory Alkhatim',group:'H'},
+  {code:'uz',country:'Uzbekistan',person:'Zainab Alyousef',group:'K'},
+];
+
+const GRP_STATIC={
+  A:['Mexico','South Korea','South Africa','Czechia'],
+  B:['Canada','Switzerland','Qatar','Bosnia & Herzegovina'],
+  C:['Brazil','Morocco','Scotland','Haiti'],
+  D:['United States','Australia','Paraguay','Türkiye'],
+  E:['Germany',"Côte d'Ivoire",'Ecuador','Curaçao'],
+  F:['Netherlands','Japan','Sweden','Tunisia'],
+  G:['Belgium','Egypt','Iran','New Zealand'],
+  H:['Spain','Uruguay','Saudi Arabia','Cabo Verde'],
+  I:['France','Senegal','Iraq','Norway'],
+  J:['Argentina','Algeria','Austria','Jordan'],
+  K:['Portugal','Congo DR','Colombia','Uzbekistan'],
+  L:['England','Croatia','Ghana','Panama'],
+};
+
+const SCHED=[
+  // ── MATCHDAY 1 ──
+  {date:'Thu 11 Jun — Matchday 1',matches:[
+    {id:'m1', home:'Mexico',         away:'South Africa',        group:'A',time:'19:00',venue:'Mexico City'},
+    {id:'m2', home:'South Korea',    away:'Czechia',             group:'A',time:'02:00',venue:'Zapopan'},
+  ]},
+  {date:'Fri 12 Jun — Matchday 1',matches:[
+    {id:'m3', home:'Canada',         away:'Bosnia & Herzegovina',group:'B',time:'21:00',venue:'Toronto'},
+    {id:'m4', home:'United States',  away:'Paraguay',            group:'D',time:'00:00',venue:'Los Angeles'},
+  ]},
+  {date:'Sat 13 Jun — Matchday 1',matches:[
+    {id:'m5', home:'Switzerland',    away:'Qatar',               group:'B',time:'18:00',venue:'Vancouver'},
+    {id:'m6', home:'Brazil',         away:'Morocco',             group:'C',time:'21:00',venue:'Dallas'},
+  ]},
+  {date:'Sun 14 Jun — Matchday 1',matches:[
+    {id:'m7', home:'Germany',        away:'Curaçao',             group:'E',time:'18:00',venue:'Houston'},
+    {id:'m8', home:'Netherlands',    away:'Japan',               group:'F',time:'21:00',venue:'Arlington TX'},
+    {id:'m9', home:"Côte d'Ivoire", away:'Ecuador',             group:'E',time:'21:00',venue:'Atlanta'},
+  ]},
+  {date:'Mon 15 Jun — Matchday 1',matches:[
+    {id:'m10',home:'Spain',          away:'Cabo Verde',          group:'H',time:'18:00',venue:'Miami'},
+    {id:'m11',home:'Scotland',       away:'Haiti',               group:'C',time:'21:00',venue:'Foxborough'},
+    {id:'m12',home:'Saudi Arabia',   away:'Uruguay',             group:'H',time:'00:00',venue:'Houston'},
+  ]},
+  {date:'Tue 16 Jun — Matchday 1',matches:[
+    {id:'m13',home:'Sweden',         away:'Tunisia',             group:'F',time:'21:00',venue:'Guadalajara'},
+    {id:'m14',home:'France',         away:'Iraq',                group:'I',time:'21:00',venue:'Philadelphia'},
+    {id:'m15',home:'Argentina',      away:'Algeria',             group:'J',time:'00:00',venue:'Kansas City'},
+    {id:'m16',home:'Austria',        away:'Jordan',              group:'J',time:'00:00',venue:'Santa Clara'},
+  ]},
+  {date:'Wed 17 Jun — Matchday 1',matches:[
+    {id:'m17',home:'Portugal',       away:'Congo DR',            group:'K',time:'21:00',venue:'Houston'},
+    {id:'m18',home:'Belgium',        away:'Egypt',               group:'G',time:'00:00',venue:'Dallas'},
+    {id:'m19',home:'England',        away:'Croatia',             group:'L',time:'00:00',venue:'Arlington TX'},
+    {id:'m20',home:'Ghana',          away:'Panama',              group:'L',time:'00:00',venue:'Toronto'},
+  ]},
+  {date:'Thu 18 Jun — Matchday 1',matches:[
+    {id:'m21',home:'Norway',         away:'Senegal',             group:'I',time:'00:00',venue:'East Rutherford'},
+    {id:'m22',home:'Colombia',       away:'Uzbekistan',          group:'K',time:'21:00',venue:'Mexico City'},
+    {id:'m23',home:'Iran',           away:'New Zealand',         group:'G',time:'00:00',venue:'Seattle'},
+    {id:'m24',home:'Czechia',        away:'South Africa',        group:'A',time:'18:00',venue:'Atlanta'},
+    {id:'m25',home:'Switzerland',    away:'Bosnia & Herzegovina',group:'B',time:'21:00',venue:'Los Angeles'},
+    {id:'m26',home:'Canada',         away:'Qatar',               group:'B',time:'00:00',venue:'Vancouver'},
+  ]},
+  // ── MATCHDAY 2 ──
+  {date:'Thu 18–Fri 19 Jun — Matchday 2',matches:[
+    {id:'m27',home:'Mexico',         away:'South Korea',         group:'A',time:'02:00',venue:'Zapopan'},
+  ]},
+  {date:'Fri 19 Jun — Matchday 2',matches:[
+    {id:'m28',home:'United States',  away:'Australia',           group:'D',time:'21:00',venue:'Seattle'},
+    {id:'m29',home:'Scotland',       away:'Morocco',             group:'C',time:'00:00',venue:'Foxborough'},
+    {id:'m30',home:'Brazil',         away:'Haiti',               group:'C',time:'02:00',venue:'Philadelphia'},
+    {id:'m31',home:'Türkiye',        away:'Paraguay',            group:'D',time:'02:00',venue:'Santa Clara'},
+  ]},
+  {date:'Sat 20 Jun — Matchday 2',matches:[
+    {id:'m32',home:'Netherlands',    away:'Sweden',              group:'F',time:'19:00',venue:'Houston'},
+    {id:'m33',home:'Germany',        away:"Côte d'Ivoire",      group:'E',time:'22:00',venue:'Toronto'},
+    {id:'m34',home:'Ecuador',        away:'Curaçao',             group:'E',time:'00:00',venue:'Kansas City'},
+    {id:'m35',home:'Tunisia',        away:'Japan',               group:'F',time:'02:00',venue:'Guadalajara'},
+  ]},
+  {date:'Sun 21 Jun — Matchday 2',matches:[
+    {id:'m36',home:'Spain',          away:'Saudi Arabia',        group:'H',time:'18:00',venue:'Foxborough'},
+    {id:'m37',home:'Uruguay',        away:'Cabo Verde',          group:'H',time:'21:00',venue:'Dallas'},
+    {id:'m38',home:'Argentina',      away:'Austria',             group:'J',time:'00:00',venue:'Arlington TX'},
+    {id:'m39',home:'Jordan',         away:'Algeria',             group:'J',time:'02:00',venue:'Santa Clara'},
+  ]},
+  {date:'Mon 22 Jun — Matchday 2',matches:[
+    {id:'m40',home:'France',         away:'Senegal',             group:'I',time:'21:00',venue:'East Rutherford'},
+    {id:'m41',home:'Norway',         away:'Iraq',                group:'I',time:'00:00',venue:'Foxborough'},
+    {id:'m42',home:'England',        away:'Ghana',               group:'L',time:'00:00',venue:'Boston'},
+    {id:'m43',home:'Croatia',        away:'Panama',              group:'L',time:'02:00',venue:'Philadelphia'},
+  ]},
+  {date:'Tue 23 Jun — Matchday 2',matches:[
+    {id:'m44',home:'Portugal',       away:'Colombia',            group:'K',time:'21:00',venue:'Miami'},
+    {id:'m45',home:'Belgium',        away:'Iran',                group:'G',time:'21:00',venue:'Los Angeles'},
+    {id:'m46',home:'Congo DR',       away:'Uzbekistan',          group:'K',time:'00:00',venue:'Atlanta'},
+    {id:'m47',home:"Côte d'Ivoire", away:'Germany',             group:'E',time:'00:00',venue:'Toronto'},
+    {id:'m48',home:'New Zealand',    away:'Egypt',               group:'G',time:'02:00',venue:'Vancouver'},
+  ]},
+  // ── MATCHDAY 3 ──
+  {date:'Wed 24 Jun — Matchday 3',matches:[
+    {id:'m49',home:'Czechia',        away:'Mexico',              group:'A',time:'02:00',venue:'Zapopan'},
+    {id:'m50',home:'South Africa',   away:'South Korea',         group:'A',time:'02:00',venue:'Atlanta'},
+    {id:'m51',home:'Switzerland',    away:'Canada',              group:'B',time:'00:00',venue:'Vancouver'},
+    {id:'m52',home:'Qatar',          away:'Bosnia & Herzegovina',group:'B',time:'00:00',venue:'Los Angeles'},
+    {id:'m53',home:'Brazil',         away:'Scotland',            group:'C',time:'02:00',venue:'Dallas'},
+    {id:'m54',home:'Morocco',        away:'Haiti',               group:'C',time:'02:00',venue:'Foxborough'},
+  ]},
+  {date:'Thu 25 Jun — Matchday 3',matches:[
+    {id:'m55',home:'United States',  away:'Türkiye',             group:'D',time:'00:00',venue:'Los Angeles'},
+    {id:'m56',home:'Australia',      away:'Paraguay',            group:'D',time:'00:00',venue:'Seattle'},
+    {id:'m57',home:'Germany',        away:'Ecuador',             group:'E',time:'02:00',venue:'Houston'},
+    {id:'m58',home:"Côte d'Ivoire", away:'Curaçao',             group:'E',time:'02:00',venue:'Atlanta'},
+    {id:'m59',home:'Netherlands',    away:'Tunisia',             group:'F',time:'00:00',venue:'Arlington TX'},
+    {id:'m60',home:'Japan',          away:'Sweden',              group:'F',time:'00:00',venue:'Guadalajara'},
+  ]},
+  {date:'Fri 26 Jun — Matchday 3',matches:[
+    {id:'m61',home:'Belgium',        away:'New Zealand',         group:'G',time:'02:00',venue:'Vancouver'},
+    {id:'m62',home:'Iran',           away:'Egypt',               group:'G',time:'02:00',venue:'Seattle'},
+    {id:'m63',home:'Spain',          away:'Uruguay',             group:'H',time:'00:00',venue:'Zapopan'},
+    {id:'m64',home:'Cabo Verde',     away:'Saudi Arabia',        group:'H',time:'00:00',venue:'Houston'},
+    {id:'m65',home:'France',         away:'Norway',              group:'I',time:'21:00',venue:'Foxborough'},
+    {id:'m66',home:'Senegal',        away:'Iraq',                group:'I',time:'21:00',venue:'Toronto'},
+  ]},
+  {date:'Sat 27 Jun — Matchday 3',matches:[
+    {id:'m67',home:'Argentina',      away:'Jordan',              group:'J',time:'02:00',venue:'Arlington TX'},
+    {id:'m68',home:'Algeria',        away:'Austria',             group:'J',time:'02:00',venue:'Kansas City'},
+    {id:'m69',home:'Portugal',       away:'Uzbekistan',          group:'K',time:'00:00',venue:'Miami'},
+    {id:'m70',home:'Colombia',       away:'Congo DR',            group:'K',time:'00:00',venue:'Atlanta'},
+    {id:'m71',home:'England',        away:'Panama',              group:'L',time:'21:00',venue:'East Rutherford'},
+    {id:'m72',home:'Croatia',        away:'Ghana',               group:'L',time:'21:00',venue:'Philadelphia'},
+  ]},
+];
+
+// Knockout bracket structure: R32(16 matches) -> R16(8) -> QF(4) -> SF(2) -> F(1)
+// Slots use "1A"/"2B" etc as placeholder until group stage data fills them
+const R32_SLOTS=[
+  ['1A','2B'],['1B','2A'],['1C','2D'],['1D','2C'],
+  ['1E','2F'],['1F','2E'],['1G','2H'],['1H','2G'],
+  ['1I','2J'],['1J','2I'],['1K','2L'],['1L','2K'],
+  ['3rd-1','3rd-2'],['3rd-3','3rd-4'],['3rd-5','3rd-6'],['3rd-7','3rd-8'],
+];
+const RDATES={r32:'28 Jun–4 Jul',r16:'5–8 Jul',qf:'10–12 Jul',sf:'15–16 Jul',f:'19 Jul'};
+
+const F=c=>`https://flagcdn.com/20x15/${c.toLowerCase()}.png`;
+const FLG=c=>`https://flagcdn.com/32x24/${c.toLowerCase()}.png`;
+const dCode=n=>{const d=DAYIM.find(x=>x.country===n);return d?d.code:null;};
+const isDayim=n=>DAYIM.some(d=>d.country===n);
+
+// ─── STATE ──────────────────────────────────────
+let S={jwt:'',pw:'',adminMode:false,bracket:{},results:{},liveGames:[],standings:{},lastFetch:null};
+
+function loadS(){try{const s=localStorage.getItem('dayim_wc26');if(s)Object.assign(S,JSON.parse(s));}catch(e){}}
+function saveS(){localStorage.setItem('dayim_wc26',JSON.stringify({jwt:S.jwt,pw:S.pw,bracket:S.bracket,results:S.results||{}}));}
+
+// ─── BRACKET TREE ───────────────────────────────
+function buildTree(){
+  function gr(id){return S.bracket[id]||{};}
+  function gw(id){return S.bracket[id]?.winner||null;}
+
+  const r32=R32_SLOTS.map(([h,a],i)=>{
+    const id=`r32_${i+1}`;
+    return{id,round:'r32',hSlot:h,aSlot:a,homeTeam:resolveSlot(h),awayTeam:resolveSlot(a),...gr(id)};
+  });
+
+  function pair(round,n,src,i){
+    const id=`${round}_${i+1}`;
+    return{id,round,homeTeam:gw(src[i*2]),awayTeam:gw(src[i*2+1]),...gr(id)};
+  }
+
+  const r32ids=r32.map(m=>m.id);
+  const r16=Array.from({length:8},(_,i)=>pair('r16',i,r32ids,i));
+  const r16ids=r16.map(m=>m.id);
+  const qf=Array.from({length:4},(_,i)=>pair('qf',i,r16ids,i));
+  const qfids=qf.map(m=>m.id);
+  const sf=Array.from({length:2},(_,i)=>pair('sf',i,qfids,i));
+  const sfids=sf.map(m=>m.id);
+  const f=[{id:'final',round:'f',homeTeam:gw(sfids[0]),awayTeam:gw(sfids[1]),...gr('final')}];
+  return{r32,r16,qf,sf,f};
+}
+
+function resolveSlot(slot){
+  // Once API provides group standings, map 1A = group A winner etc.
+  // For now return null (shows TBD)
+  return null;
+}
+
+// ─── LEADERBOARD ────────────────────────────────
+function getStage(country){
+  if(S.bracket['final']?.winner===country)return{label:'🏆 Champion',cls:'champ'};
+  for(let i=1;i<=2;i++)if(S.bracket[`sf_${i}`]?.winner===country)return{label:'Final',cls:'alive'};
+  for(let i=1;i<=4;i++)if(S.bracket[`qf_${i}`]?.winner===country)return{label:'Semi-Final',cls:'alive'};
+  for(let i=1;i<=8;i++)if(S.bracket[`r16_${i}`]?.winner===country)return{label:'Quarter-Final',cls:'alive'};
+  for(let i=1;i<=16;i++)if(S.bracket[`r32_${i}`]?.winner===country)return{label:'Round of 16',cls:'alive'};
+  // Check if eliminated
+  const tree=[...buildTree().r32,...buildTree().r16,...buildTree().qf,...buildTree().sf,...buildTree().f];
+  const lost=tree.some(m=>(m.homeTeam===country||m.awayTeam===country)&&m.winner&&m.winner!==country);
+  if(lost)return{label:'Eliminated',cls:'elim'};
+  return{label:'Group Stage',cls:'alive'};
+}
+
+function renderLB(){
+  const g=document.getElementById('lbGrid');
+  g.innerHTML='';
+  DAYIM.forEach(p=>{
+    const st=getStage(p.country);
+    const d=document.createElement('div');
+    d.className=`lb-card ${st.cls}`;
+    d.innerHTML=`<span class="lb-stg ${st.cls}">${st.label}</span>
+      <div class="lb-flag"><img src="${FLG(p.code)}" alt="${p.country}" loading="lazy"/></div>
+      <div class="lb-country">${p.country}</div>
+      <div class="lb-person">${p.person}</div>
+      <div class="lb-grp">Group ${p.group}</div>`;
+    g.appendChild(d);
+  });
+}
+
+// ─── BRACKET SVG TREE ───────────────────────────
+function renderBracket(){
+  const el=document.getElementById('bracketEl');
+
+  // Fixed coordinate space — CSS scales the SVG to fill viewport height
+  const W=1700, H=860;
+
+  const slotW=158, slotH=34, gap=3;
+
+  // Column X positions — left half feeds right, right half feeds left
+  const colX={
+    r32L:4,   r16L:188,  qfL:372,  sfL:552,
+    fin:718,
+    sfR:932,  qfR:1112,  r16R:1292, r32R:1476
+  };
+
+  const tree=buildTree();
+
+  function slotYs(n){
+    const spacing=H/n;
+    return Array.from({length:n},(_,i)=>spacing/2+i*spacing);
+  }
+
+  const r32Ys=slotYs(8);
+  const r16Ys=slotYs(4);
+  const qfYs =slotYs(2);
+  const sfYs =slotYs(1);
+  const finY =H/2;
+
+  const r32L=tree.r32.slice(0,8);
+  const r32R=tree.r32.slice(8,16);
+  const r16L=tree.r16.slice(0,4);
+  const r16R=tree.r16.slice(4,8);
+  const qfL =tree.qf.slice(0,2);
+  const qfR =tree.qf.slice(2,4);
+  const sf1 =tree.sf[0];
+  const sf2 =tree.sf[1];
+  const fin =tree.f[0];
+
+  let svg=[];
+
+  // ── Team slot (single line, compact) ──
+  function slot(x,cy,match,isHome){
+    const name=isHome?match.homeTeam:match.awayTeam;
+    const isW=!!(match.winner&&match.winner===name&&name);
+    const isL=!!(match.winner&&match.winner!==name);
+    const isDR=!!(name&&isDayim(name));
+    const code=name?dCode(name):null;
+    const person=isDR?getDayimPerson(name):'';
+    const ty=cy-slotH/2;
+    const bg=isW?'rgba(243,112,33,0.2)':isL?'rgba(0,0,0,0.25)':'rgba(13,29,69,0.9)';
+    const border=isW?'#F37021':isDR?'rgba(243,112,33,0.55)':'rgba(255,255,255,0.1)';
+    const textCol=isL?'rgba(255,255,255,0.28)':isW?'#F37021':'#e8eaf6';
+    const barEl=isDR?`<rect x="${x}" y="${ty}" width="3" height="${slotH}" rx="1" fill="${isW?'#F37021':'rgba(243,112,33,0.7)'}"/>`:'';
+    const safeCode=code?code.toLowerCase().replace(/[^a-z0-9\-]/g,''):'';
+    const flagEl=safeCode?`<image xlink:href="https://flagcdn.com/20x15/${safeCode}.png" x="${x+6}" y="${ty+slotH/2-7}" width="20" height="15"/>`:'';
+    const nx=x+(code?32:8);
+    const safeName=(name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const label=safeName?(safeName.length>15?safeName.slice(0,14)+'…':safeName):'TBD';
+    const personShort=person?person.split(' ')[0].replace(/&/g,'&amp;'):'';
+    const mid=`${match.id}|${name||''}|${isHome?1:0}`;
+    const safeMid=mid.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+
+    return`<g class="bslot" data-mid="${safeMid}" style="cursor:pointer">
+      <rect x="${x}" y="${ty}" width="${slotW}" height="${slotH}" rx="4" fill="${bg}" stroke="${border}" stroke-width="1"/>
+      ${barEl}${flagEl}
+      <text x="${nx}" y="${ty+13}" font-size="11" font-weight="${isW?700:500}" fill="${textCol}" font-family="Inter,sans-serif">${label}</text>
+      ${personShort&&!isL?`<text x="${nx}" y="${ty+25}" font-size="9" fill="${isW?'#F37021':'rgba(243,112,33,0.65)'}" font-family="Inter,sans-serif">${personShort}</text>`:''}
+      ${!name?`<text x="${x+slotW/2}" y="${ty+slotH/2+4}" font-size="10" fill="rgba(255,255,255,0.2)" font-family="Inter,sans-serif" text-anchor="middle" font-style="italic">TBD</text>`:''}
+    </g>`;
+  }
+
+  function matchPair(x,cy,match){
+    const topY=cy-(slotH/2+gap/2);
+    const botY=cy+(slotH/2+gap/2);
+    return slot(x,topY,match,true)+slot(x,botY,match,false)+
+      `<line x1="${x+2}" y1="${cy}" x2="${x+slotW-2}" y2="${cy}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`;
+  }
+
+  // Elbow connector: from exit point of one round to entry of next
+  function conn(x1,y1,x2,y2){
+    const mx=(x1+x2)/2;
+    return`<path d="M${x1},${y1} H${mx} V${y2} H${x2}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2"/>`;
+  }
+  // Right-side: connector goes from right edge of slot leftward
+  function connR(x1,y1,x2,y2){
+    const mx=(x1+x2)/2;
+    return`<path d="M${x1},${y1} H${mx} V${y2} H${x2}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2"/>`;
+  }
+
+  // ── LEFT HALF ──
+  r32L.forEach((m,i)=>svg.push(matchPair(colX.r32L,r32Ys[i],m)));
+  r16L.forEach((m,i)=>{
+    svg.push(matchPair(colX.r16L,r16Ys[i],m));
+    const topExit=r32Ys[i*2]+(slotH/2+gap/2);  // bottom of top R32 pair = entry
+    const botExit=r32Ys[i*2+1]-(slotH/2+gap/2); // top of bottom R32 pair
+    svg.push(conn(colX.r32L+slotW, r32Ys[i*2], colX.r16L, r16Ys[i]-(slotH/2+gap/2)));
+    svg.push(conn(colX.r32L+slotW, r32Ys[i*2+1], colX.r16L, r16Ys[i]+(slotH/2+gap/2)));
+  });
+  qfL.forEach((m,i)=>{
+    svg.push(matchPair(colX.qfL,qfYs[i],m));
+    svg.push(conn(colX.r16L+slotW, r16Ys[i*2], colX.qfL, qfYs[i]-(slotH/2+gap/2)));
+    svg.push(conn(colX.r16L+slotW, r16Ys[i*2+1], colX.qfL, qfYs[i]+(slotH/2+gap/2)));
+  });
+  if(sf1){
+    svg.push(matchPair(colX.sfL,sfYs[0],sf1));
+    svg.push(conn(colX.qfL+slotW, qfYs[0], colX.sfL, sfYs[0]-(slotH/2+gap/2)));
+    svg.push(conn(colX.qfL+slotW, qfYs[1], colX.sfL, sfYs[0]+(slotH/2+gap/2)));
+  }
+
+  // ── RIGHT HALF (mirror — connectors go right-to-left) ──
+  r32R.forEach((m,i)=>svg.push(matchPair(colX.r32R,r32Ys[i],m)));
+  r16R.forEach((m,i)=>{
+    svg.push(matchPair(colX.r16R,r16Ys[i],m));
+    svg.push(connR(colX.r32R, r32Ys[i*2], colX.r16R+slotW, r16Ys[i]-(slotH/2+gap/2)));
+    svg.push(connR(colX.r32R, r32Ys[i*2+1], colX.r16R+slotW, r16Ys[i]+(slotH/2+gap/2)));
+  });
+  qfR.forEach((m,i)=>{
+    svg.push(matchPair(colX.qfR,qfYs[i],m));
+    svg.push(connR(colX.r16R, r16Ys[i*2], colX.qfR+slotW, qfYs[i]-(slotH/2+gap/2)));
+    svg.push(connR(colX.r16R, r16Ys[i*2+1], colX.qfR+slotW, qfYs[i]+(slotH/2+gap/2)));
+  });
+  if(sf2){
+    svg.push(matchPair(colX.sfR,sfYs[0],sf2));
+    svg.push(connR(colX.qfR, qfYs[0], colX.sfR+slotW, sfYs[0]-(slotH/2+gap/2)));
+    svg.push(connR(colX.qfR, qfYs[1], colX.sfR+slotW, sfYs[0]+(slotH/2+gap/2)));
+  }
+
+  // ── FINAL (centre) ──
+  const fW=slotW+30, fH=42;
+  const fX=W/2-fW/2;
+
+  // SF → Final connectors
+  if(sf1) svg.push(conn(colX.sfL+slotW, sfYs[0], fX, finY-fH/2-gap/2));
+  if(sf2) svg.push(connR(colX.sfR, sfYs[0], fX+fW, finY+fH/2+gap/2));
+
+  // Trophy + label
+  svg.push(`
+    <text x="${W/2}" y="${finY-fH/2-42}" font-size="28" text-anchor="middle">🏆</text>
+    <text x="${W/2}" y="${finY-fH/2-14}" font-size="13" font-weight="700" fill="#F37021" font-family="Bebas Neue,Inter,sans-serif" text-anchor="middle" letter-spacing="3">FINAL</text>
+    <text x="${W/2}" y="${finY-fH/2-2}" font-size="9.5" fill="rgba(255,255,255,0.35)" font-family="Inter,sans-serif" text-anchor="middle">19 July 2026 · MetLife Stadium</text>
+  `);
+
+  // Final slots
+  function finSlot(name,isTop){
+    const cy=isTop?(finY-fH/2-gap/2):(finY+fH/2+gap/2);
+    const ty=cy-fH/2;
+    const isW=!!(fin?.winner===name&&name);
+    const isL=!!(fin?.winner&&fin.winner!==name);
+    const isDR=!!(name&&isDayim(name));
+    const code=name?dCode(name):null;
+    const person=isDR?getDayimPerson(name):'';
+    const bg=isW?'rgba(243,112,33,0.22)':isL?'rgba(0,0,0,0.25)':'rgba(10,26,92,0.98)';
+    const border=isW?'#F37021':isDR?'rgba(243,112,33,0.6)':'rgba(245,158,11,0.5)';
+    const tc=isL?'rgba(255,255,255,0.28)':isW?'#F37021':'#fff';
+    const safeCode=code?code.toLowerCase().replace(/[^a-z0-9\-]/g,''):'';
+    const flagEl=safeCode?`<image xlink:href="https://flagcdn.com/24x18/${safeCode}.png" x="${fX+8}" y="${ty+fH/2-9}" width="24" height="18"/>`:'';
+    const safeName=(name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const label=safeName?(safeName.length>16?safeName.slice(0,15)+'…':safeName):'TBD';
+    const personShort=person?person.split(' ')[0].replace(/&/g,'&amp;'):'';
+    const safeMid=`final|${(name||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}|${isTop?1:0}`;
+    return`<g class="bslot" data-mid="${safeMid}" style="cursor:pointer">
+      <rect x="${fX}" y="${ty}" width="${fW}" height="${fH}" rx="5" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
+      ${flagEl}
+      <text x="${fX+38}" y="${ty+16}" font-size="13" font-weight="${isW?700:600}" fill="${tc}" font-family="Inter,sans-serif">${label}</text>
+      ${personShort?`<text x="${fX+38}" y="${ty+30}" font-size="10" fill="${isW?'#F37021':'rgba(243,112,33,0.7)'}" font-family="Inter,sans-serif">${personShort}</text>`:''}
+      ${!name?`<text x="${fX+fW/2}" y="${ty+fH/2+5}" font-size="11" fill="rgba(255,255,255,0.22)" font-family="Inter,sans-serif" text-anchor="middle" font-style="italic">TBD</text>`:''}
+    </g>`;
+  }
+
+  svg.push(`<line x1="${fX}" y1="${finY}" x2="${fX+fW}" y2="${finY}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>`);
+  svg.push(finSlot(fin?.homeTeam,true));
+  svg.push(finSlot(fin?.awayTeam,false));
+
+  // Champion banner
+  if(fin?.winner){
+    const cc=dCode(fin.winner);
+    const safeCC=cc?cc.toLowerCase().replace(/[^a-z0-9\-]/g,''):'';
+    const safeCW=(fin.winner).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const personW=isDayim(fin.winner)?getDayimPerson(fin.winner):'';
+    svg.push(`
+      <rect x="${W/2-130}" y="${finY+fH/2+gap/2+10}" width="260" height="40" rx="6" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+      ${safeCC?`<image xlink:href="https://flagcdn.com/20x15/${safeCC}.png" x="${W/2-114}" y="${finY+fH/2+gap/2+22}" width="20" height="15"/>`:''}
+      <text x="${W/2-86}" y="${finY+fH/2+gap/2+34}" font-size="12" font-weight="700" fill="#f59e0b" font-family="Inter,sans-serif">CHAMPION: ${safeCW}${personW?' ('+personW.split(' ')[0]+')':''}</text>
+    `);
+  }
+
+  // ── Column headers ──
+  const hdrs=[
+    {x:colX.r32L+slotW/2, t:'R32', s:'28 Jun–3 Jul'},
+    {x:colX.r16L+slotW/2, t:'R16', s:'5–8 Jul'},
+    {x:colX.qfL+slotW/2,  t:'QF',  s:'10–12 Jul'},
+    {x:colX.sfL+slotW/2,  t:'SF',  s:'15–16 Jul'},
+    {x:W/2,               t:'',    s:''},
+    {x:colX.sfR+slotW/2,  t:'SF',  s:'15–16 Jul'},
+    {x:colX.qfR+slotW/2,  t:'QF',  s:'10–12 Jul'},
+    {x:colX.r16R+slotW/2, t:'R16', s:'5–8 Jul'},
+    {x:colX.r32R+slotW/2, t:'R32', s:'28 Jun–3 Jul'},
+  ];
+  hdrs.forEach(h=>{
+    if(!h.t)return;
+    svg.push(`
+      <text x="${h.x}" y="14" font-size="10" font-weight="700" fill="#F37021" font-family="Inter,sans-serif" text-anchor="middle" letter-spacing="1">${h.t}</text>
+      <text x="${h.x}" y="25" font-size="8.5" fill="rgba(255,255,255,0.3)" font-family="Inter,sans-serif" text-anchor="middle">${h.s}</text>
+    `);
+  });
+
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H+30}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+    style="width:100%;height:calc(100vh - 185px);display:block;background:var(--bg)">
+    <rect width="${W}" height="${H+30}" fill="var(--bg)"/>
+    <rect width="${W}" height="32" fill="rgba(10,26,92,0.7)"/>
+    <line x1="0" y1="32" x2="${W}" y2="32" stroke="rgba(243,112,33,0.25)" stroke-width="1"/>
+    <line x1="${W/2}" y1="32" x2="${W/2}" y2="${H+30}" stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="4,10"/>
+    <ellipse cx="${W/2}" cy="${H/2+30}" rx="160" ry="180" fill="rgba(243,112,33,0.03)"/>
+    <g transform="translate(0,32)">${svg.join('')}</g>
+  </svg>`;
+
+  // Event delegation — one click listener on the SVG container
+  el.querySelector('svg').addEventListener('click',function(e){
+    if(!S.adminMode)return;
+    const g=e.target.closest('.bslot[data-mid]');
+    if(!g)return;
+    const raw=g.getAttribute('data-mid');
+    const sep=raw.indexOf('|');
+    const sep2=raw.lastIndexOf('|');
+    const matchId=raw.slice(0,sep);
+    const name=raw.slice(sep+1,sep2);
+    const isHome=raw.slice(sep2+1)==='1';
+    clickTeam(matchId,name,isHome);
+  });
+}
+
+// ─── GROUPS ─────────────────────────────────────
+function renderGroups(){
+  const g=document.getElementById('groupsGrid');
+  g.innerHTML='';
+  const FLAG_MD=c=>`https://flagcdn.com/32x24/${c.toLowerCase()}.png`;
+  Object.entries(GRP_STATIC).forEach(([grp,teams])=>{
+    // Build sorted standings
+    let standing;
+    if(S.standings&&S.standings[grp]&&S.standings[grp].length){
+      standing=S.standings[grp];
+    } else {
+      standing=teams.map(t=>({name:t,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+    }
+    // Ensure all teams present (API may reorder)
+    const sortedTeams=standing.length===4?standing.map(s=>s.name):teams;
+
+    const card=document.createElement('div');
+    card.className='gcard';
+
+    const rows=sortedTeams.map((t,i)=>{
+      const s=standing.find(x=>x.name===t)||{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};
+      const code=dCode(t);
+      const flag=code?`<img src="${FLAG_MD(code)}" alt="${t}" loading="lazy"/>`:'';
+      const isQ=i<2;
+      const isDR=isDayim(t);
+      const person=isDR?getDayimPerson(t):'';
+      const gd=(s.gf||0)-(s.ga||0);
+      const gdStr=(gd>0?'+':'')+gd;
+      return`<tr class="${isQ?'qual':''} ${isDR?'dr':''}">
+        <td>
+          <div class="tcell">
+            ${flag}
+            <div>
+              <div class="tcell-name">${t}${isQ?`<span class="qual-badge">Q</span>`:''}</div>
+              ${person?`<div class="tcell-person">${person}</div>`:''}
+            </div>
+          </div>
+        </td>
+        <td>${s.p||0}</td>
+        <td>${s.w||0}</td>
+        <td>${s.d||0}</td>
+        <td>${s.l||0}</td>
+        <td class="gd-cell">${gdStr}</td>
+        <td class="pts">${s.pts||0}</td>
+      </tr>`;
+    }).join('');
+
+    card.innerHTML=`
+      <div class="gheader">
+        <span class="gheader-title">Group ${grp}</span>
+        <span class="gheader-qual">Top 2 advance &#8594; R32</span>
+      </div>
+      <table class="gtable">
+        <tr>
+          <th>Team</th>
+          <th title="Played">P</th>
+          <th title="Won">W</th>
+          <th title="Drawn">D</th>
+          <th title="Lost">L</th>
+          <th title="Goal Difference">GD</th>
+          <th title="Points">Pts</th>
+        </tr>
+        ${rows}
+      </table>`;
+    g.appendChild(card);
+  });
+}
+
+// ─── SCHEDULE ───────────────────────────────────
+function getDayimPerson(n){const d=DAYIM.find(x=>x.country===n);return d?d.person:'';}
+
+function saveResult(matchId,field,val){
+  if(!S.results)S.results={};
+  if(!S.results[matchId])S.results[matchId]={};
+  S.results[matchId][field]=(val===''?'':parseInt(val)||0);
+  saveS();
+  const r=S.results[matchId];
+  if(r.hs!==''&&r.hs!==undefined&&r.as!==''&&r.as!==undefined){
+    updateStandings();renderGroups();renderLB();
+  }
+}
+
+function updateStandings(){
+  const std={};
+  Object.keys(GRP_STATIC).forEach(g=>{
+    std[g]=GRP_STATIC[g].map(t=>({name:t,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+  });
+  SCHED.forEach(day=>day.matches.forEach(m=>{
+    const r=S.results&&S.results[m.id];
+    if(!r||r.hs===''||r.hs===undefined||r.as===''||r.as===undefined)return;
+    const hs=parseInt(r.hs)||0,as=parseInt(r.as)||0;
+    const grp=std[m.group];if(!grp)return;
+    const home=grp.find(x=>x.name===m.home);
+    const away=grp.find(x=>x.name===m.away);
+    if(!home||!away)return;
+    home.p++;away.p++;home.gf+=hs;home.ga+=as;away.gf+=as;away.ga+=hs;
+    if(hs>as){home.w++;home.pts+=3;away.l++;}
+    else if(as>hs){away.w++;away.pts+=3;home.l++;}
+    else{home.d++;home.pts++;away.d++;away.pts++;}
+  }));
+  Object.keys(std).forEach(g=>std[g].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf));
+  S.standings=std;
+}
+
+function setSchedFilter(btn,f){
+  window._schedFilter=f;
+  document.querySelectorAll('.sf-btn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  renderSchedRows(f);
+}
+
+function renderSchedRows(filter){
+  const rows=document.getElementById('schedRows');
+  rows.innerHTML='';
+  const FLAG_LG=c=>`https://flagcdn.com/80x60/${c.toLowerCase()}.png`;
+  SCHED.forEach(day=>{
+    const ms=day.matches.filter(m=>{
+      if(filter==='all')return true;
+      if(filter==='dayim')return isDayim(m.home)||isDayim(m.away);
+      return m.group===filter;
+    });
+    if(!ms.length)return;
+
+    const hdr=document.createElement('div');
+    hdr.className='sday';hdr.textContent=day.date;rows.appendChild(hdr);
+
+    const grid=document.createElement('div');
+    grid.className='smatch-grid';
+
+    ms.forEach(m=>{
+      const live=S.liveGames.find(g=>g.homeTeam===m.home&&g.awayTeam===m.away);
+      const isLive=live&&live.status==='LIVE';
+      const isD=isDayim(m.home)||isDayim(m.away);
+      const hc=dCode(m.home)||'xx';
+      const ac=dCode(m.away)||'xx';
+      const sv=(S.results&&S.results[m.id])||{};
+      const hasR=sv.hs!==undefined&&sv.hs!=='';
+      const hWin=hasR&&parseInt(sv.hs)>parseInt(sv.as);
+      const aWin=hasR&&parseInt(sv.as)>parseInt(sv.hs);
+
+      // Score centre block
+      let scoreBlock;
+      if(isLive){
+        scoreBlock=`<span class="live-badge-sm">LIVE</span>
+          <div class="smatch-score live">${live.homeScore} &ndash; ${live.awayScore}</div>`;
+      } else if(hasR){
+        scoreBlock=`<div class="smatch-score">${sv.hs} &ndash; ${sv.as}</div>
+          <div style="font-size:10px;color:var(--faint);letter-spacing:1px;margin-top:2px">FT</div>`;
+      } else if(S.adminMode){
+        scoreBlock=`<div class="score-inputs">
+          <input class="score-inp" type="number" min="0" max="20" placeholder="-" value="${sv.hs!==undefined?sv.hs:''}"
+            oninput="saveResult('${m.id}','hs',this.value)"/>
+          <span style="color:var(--faint);font-size:18px;font-weight:700">-</span>
+          <input class="score-inp" type="number" min="0" max="20" placeholder="-" value="${sv.as!==undefined?sv.as:''}"
+            oninput="saveResult('${m.id}','as',this.value)"/>
+        </div>`;
+      } else {
+        scoreBlock=`<div class="smatch-score pending">${m.time}</div>
+          <div class="smatch-vs">VS</div>`;
+      }
+
+      const card=document.createElement('div');
+      card.className=`smatch ${isLive?'live-m':''} ${isD?'d-m':''}`;
+      card.innerHTML=`
+        <div class="smatch-header">
+          <span class="smatch-grp">Group ${m.group}</span>
+          <span class="smatch-md">Matchday ${m.id.replace('m','').replace(/\D/g,'')?getMatchday(m.id):''}</span>
+        </div>
+        <div class="smatch-teams">
+          <div class="smatch-team">
+            ${hc!=='xx'?`<img src="${FLAG_LG(hc)}" alt="${m.home}" loading="lazy"/>`:'<div style="width:52px;height:39px;background:var(--bg3);border-radius:4px"></div>'}
+            <div class="smatch-team-name ${hWin?'win':''}${aWin?' lose':''}">${m.home}</div>
+            ${isDayim(m.home)?`<div class="smatch-team-person">${getDayimPerson(m.home)}</div>`:''}
+          </div>
+          <div class="smatch-vs-block">${scoreBlock}</div>
+          <div class="smatch-team">
+            ${ac!=='xx'?`<img src="${FLAG_LG(ac)}" alt="${m.away}" loading="lazy"/>`:'<div style="width:52px;height:39px;background:var(--bg3);border-radius:4px"></div>'}
+            <div class="smatch-team-name ${aWin?'win':''}${hWin?' lose':''}">${m.away}</div>
+            ${isDayim(m.away)?`<div class="smatch-team-person">${getDayimPerson(m.away)}</div>`:''}
+          </div>
+        </div>
+        <div class="smatch-footer">
+          <span class="smatch-time">&#128197; ${m.time}</span>
+          <span class="smatch-venue">&#127967; ${m.venue}</span>
+        </div>`;
+      grid.appendChild(card);
+    });
+    rows.appendChild(grid);
+  });
+}
+
+function getMatchday(id){
+  const n=parseInt(id.replace('m',''));
+  if(n<=26)return 1;
+  if(n<=48)return 2;
+  return 3;
+}
+
+function renderSched(){
+  const list=document.getElementById('schedList');
+  list.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+    <span style="font-size:12px;color:var(--dim)">Filter:</span>
+    <button class="btnO sf-btn act" onclick="setSchedFilter(this,'all')">All 72</button>
+    <button class="btnO sf-btn" onclick="setSchedFilter(this,'dayim')" style="border-color:rgba(243,112,33,.4);color:var(--orange)">Dayim Teams</button>
+    ${Object.keys(GRP_STATIC).map(g=>`<button class="btnO sf-btn" onclick="setSchedFilter(this,'${g}')">Grp ${g}</button>`).join('')}
+  </div><div id="schedRows"></div>`;
+  renderSchedRows(window._schedFilter||'all');
+}
+
+// ─── SETUP GUIDE ────────────────────────────────
+function renderSetup(){
+  document.getElementById('setupContent').innerHTML=`
+  <div class="setup-note">
+    <strong>Quick start:</strong> This app works right now with no registration needed — use Admin mode to enter results manually.
+    Optionally connect the free <strong>worldcup26.ir</strong> API to pull live scores automatically.
+  </div>
+
+  <div class="setup-section-title">Option A — Live API (automatic scores)</div>
+  <div class="setup-grid">
+    <div class="setup-card">
+      <div class="setup-card-header">
+        <div class="setup-step-num">1</div>
+        <div class="setup-card-title">Register at worldcup26.ir</div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-step"><div class="setup-step-dot">1</div><div class="setup-step-text">Open your browser and go to <strong>worldcup26.ir</strong></div></div>
+        <div class="setup-step"><div class="setup-step-dot">2</div><div class="setup-step-text">Click <strong>Register</strong> or <strong>Sign Up</strong></div></div>
+        <div class="setup-step"><div class="setup-step-dot">3</div><div class="setup-step-text">Enter your <strong>name</strong>, <strong>email address</strong>, and set a <strong>password</strong></div></div>
+        <div class="setup-step"><div class="setup-step-dot">4</div><div class="setup-step-text">Submit the form — you will receive a <strong>JWT token</strong> in the response</div></div>
+        <div class="setup-step"><div class="setup-step-dot">5</div><div class="setup-step-text"><strong>Copy the token</strong> — it starts with <code>eyJ...</code> and is a long string</div></div>
+        <a class="setup-link" href="https://worldcup26.ir/api-docs" target="_blank">&#128196; View API Docs &#8599;</a>
+      </div>
+    </div>
+    <div class="setup-card">
+      <div class="setup-card-header">
+        <div class="setup-step-num">2</div>
+        <div class="setup-card-title">Connect the token to this app</div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-step"><div class="setup-step-dot">1</div><div class="setup-step-text">Click the <strong>&#9881; API Setup</strong> button in the top-right corner</div></div>
+        <div class="setup-step"><div class="setup-step-dot">2</div><div class="setup-step-text">Paste your JWT token into the <strong>JWT Token</strong> field</div></div>
+        <div class="setup-step"><div class="setup-step-dot">3</div><div class="setup-step-text">Optionally set an <strong>Admin password</strong> to protect manual edits</div></div>
+        <div class="setup-step"><div class="setup-step-dot">4</div><div class="setup-step-text">Click <strong>Save &amp; Connect</strong> — the status dot turns green if successful</div></div>
+        <div class="setup-step"><div class="setup-step-dot">5</div><div class="setup-step-text">Scores <strong>auto-refresh every 5 minutes</strong>. Group standings update instantly</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-section-title">Option B — Manual entry (no registration needed)</div>
+  <div class="setup-grid">
+    <div class="setup-card">
+      <div class="setup-card-header">
+        <div class="setup-step-num">1</div>
+        <div class="setup-card-title">Enable Admin mode</div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-step"><div class="setup-step-dot">1</div><div class="setup-step-text">Click the <strong>Admin</strong> button top-right, or press <span class="kbd">Shift</span> + <span class="kbd">A</span></div></div>
+        <div class="setup-step"><div class="setup-step-dot">2</div><div class="setup-step-text">If you set a password in API Setup, you will be prompted to enter it</div></div>
+        <div class="setup-step"><div class="setup-step-dot">3</div><div class="setup-step-text">An orange <strong>ADMIN MODE</strong> bar appears at the top confirming it is active</div></div>
+      </div>
+    </div>
+    <div class="setup-card">
+      <div class="setup-card-header">
+        <div class="setup-step-num">2</div>
+        <div class="setup-card-title">Enter match scores</div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-step"><div class="setup-step-dot">1</div><div class="setup-step-text">Go to the <strong>Schedule</strong> tab — two score input boxes appear on every match card</div></div>
+        <div class="setup-step"><div class="setup-step-dot">2</div><div class="setup-step-text">Type the <strong>home score</strong> in the left box and <strong>away score</strong> in the right box</div></div>
+        <div class="setup-step"><div class="setup-step-dot">3</div><div class="setup-step-text">Group standings and the Leaderboard <strong>update automatically</strong> as you type</div></div>
+        <div class="setup-step"><div class="setup-step-dot">4</div><div class="setup-step-text">Go to the <strong>Bracket</strong> tab — click any team name to advance them as the winner</div></div>
+        <div class="setup-step"><div class="setup-step-dot">5</div><div class="setup-step-text">All data is <strong>saved automatically</strong> in the browser — it persists after closing</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-section-title">Option C — Display on TV</div>
+  <div class="setup-grid">
+    <div class="setup-card">
+      <div class="setup-card-header">
+        <div class="setup-step-num" style="background:#60a5fa">&#9635;</div>
+        <div class="setup-card-title">Laptop / PC + HDMI cable</div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-step"><div class="setup-step-dot">1</div><div class="setup-step-text">Connect your laptop to the TV using an <strong>HDMI cable</strong></div></div>
+        <div class="setup-step"><div class="setup-step-dot">2</div><div class="setup-step-text">Open this HTML file in <strong>Google Chrome</strong> on the laptop</div></div>
+        <div class="setup-step"><div class="setup-step-dot">3</div><div class="setup-step-text">Click <strong>&#9634; TV Mode</strong> button (top-right) or press <span class="kbd">F11</span> for full-screen</div></div>
+        <div class="setup-step"><div class="setup-step-dot">4</div><div class="setup-step-text">Set your display to <strong>Duplicate</strong> or <strong>Extend</strong> in Windows display settings</div></div>
+        <div class="setup-step"><div class="setup-step-dot">5</div><div class="setup-step-text">Use <strong>Shift+A</strong> on the laptop to toggle Admin and enter scores — TV display updates live</div></div>
+      </div>
+    </div>
+    <div class="setup-card">
+      <div class="setup-card-header">
+        <div class="setup-step-num" style="background:#60a5fa">&#9635;</div>
+        <div class="setup-card-title">Chromecast / Fire Stick / Smart TV</div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-step"><div class="setup-step-dot">1</div><div class="setup-step-text">Upload this HTML file to <strong>GitHub Pages</strong> (free) — go to <strong>github.com</strong>, create a new repo, upload the file, enable Pages under Settings &#8594; Pages</div></div>
+        <div class="setup-step"><div class="setup-step-dot">2</div><div class="setup-step-text">Your URL will be: <code>https://[username].github.io/[repo]/Dayim_WC2026_Bracket.html</code></div></div>
+        <div class="setup-step"><div class="setup-step-dot">3</div><div class="setup-step-text">On your phone, open the URL in <strong>Chrome</strong> and tap <strong>Cast</strong> to send to the TV</div></div>
+        <div class="setup-step"><div class="setup-step-dot">4</div><div class="setup-step-text">Or open the URL directly in your <strong>Smart TV browser</strong> (Samsung, LG, etc.)</div></div>
+        <div class="setup-step"><div class="setup-step-dot">5</div><div class="setup-step-text">Enter scores on your <strong>phone or laptop</strong> — the TV view refreshes automatically</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-section-title">Keyboard shortcuts</div>
+  <div class="setup-method">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+      <div class="setup-step"><div class="setup-step-dot">&#9679;</div><div class="setup-step-text"><span class="kbd">Shift</span> + <span class="kbd">A</span> &nbsp; Toggle Admin mode</div></div>
+      <div class="setup-step"><div class="setup-step-dot">&#9679;</div><div class="setup-step-text"><span class="kbd">F11</span> &nbsp; Toggle full-screen TV mode</div></div>
+    </div>
+  </div>
+
+  <div class="setup-section-title">Colour legend</div>
+  <div class="setup-method">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+      <div class="setup-step"><div style="width:14px;height:14px;border-left:3px solid #F37021;flex-shrink:0;margin-top:4px"></div><div class="setup-step-text"><strong>Orange left border</strong> — Dayim participant's team</div></div>
+      <div class="setup-step"><div style="width:14px;height:14px;border-left:3px solid #22c55e;flex-shrink:0;margin-top:4px"></div><div class="setup-step-text"><strong>Green row</strong> — Team qualifies for Round of 32</div></div>
+      <div class="setup-step"><div style="width:22px;height:10px;background:rgba(243,112,33,.12);border:1px solid rgba(243,112,33,.4);border-radius:2px;flex-shrink:0;margin-top:4px"></div><div class="setup-step-text"><strong>Orange highlight</strong> — Match winner / advancing team</div></div>
+      <div class="setup-step"><div style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;margin-top:6px;animation:pulse 2s infinite"></div><div class="setup-step-text"><strong>Green pulsing dot</strong> — Live API connected</div></div>
+    </div>
+  </div>`;
+}
+function clickTeam(matchId,team,isHome){
+  if(!S.adminMode)return;
+  if(!team||team==='null')return;
+  const ex=S.bracket[matchId];
+  if(ex&&ex.winner===team){delete S.bracket[matchId];}
+  else{S.bracket[matchId]={winner:team,score1:'',score2:''};}
+  saveS();renderAll();
+}
+
+// ─── API FETCH ──────────────────────────────────
+async function fetchLive(){
+  if(!S.jwt)return;
+  const dot=document.getElementById('sDot'),txt=document.getElementById('sTxt');
+  try{
+    dot.className='sdot';txt.innerHTML='<span class="spin"></span>Fetching live data...';
+    const res=await fetch('https://worldcup26.ir/get/games',{headers:{'Authorization':`Bearer ${S.jwt}`}});
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
+    const data=await res.json();
+    processAPI(data);
+    S.lastFetch=new Date();
+    dot.className='sdot';txt.textContent='Live — auto-refreshing every 5 min';
+    document.getElementById('lupd').textContent=`Updated ${S.lastFetch.toLocaleTimeString()}`;
+    renderAll();
+  }catch(e){
+    dot.className='sdot off';txt.textContent=`API error: ${e.message}`;
+  }
+}
+
+function processAPI(data){
+  const games=Array.isArray(data)?data:(data.games||data.matches||data.data||[]);
+  S.liveGames=games.filter(g=>['LIVE','live','IN_PROGRESS','1H','2H','HT'].includes(g.status))
+    .map(g=>({
+      homeTeam:g.homeTeam||g.home_team||g.home||g.homeName,
+      awayTeam:g.awayTeam||g.away_team||g.away||g.awayName,
+      homeScore:g.homeScore??g.home_score??g.score?.home??0,
+      awayScore:g.awayScore??g.away_score??g.score?.away??0,
+      status:'LIVE'
+    }));
+
+  // Auto-fill completed group stage results
+  games.filter(g=>['FT','FINISHED','completed','ft'].includes(g.status)).forEach(g=>{
+    const home=g.homeTeam||g.home_team||g.home||g.homeName;
+    const away=g.awayTeam||g.away_team||g.away||g.awayName;
+    const hs=g.homeScore??g.home_score??g.score?.home??0;
+    const as2=g.awayScore??g.away_score??g.score?.away??0;
+    // Find matching schedule entry
+    const allM=SCHED.flatMap(d=>d.matches);
+    const match=allM.find(m=>m.home===home&&m.away===away);
+    if(match&&!S.results[match.id]){
+      S.results[match.id]={hs,as:as2};
+    }
+  });
+
+  // Update group standings if API provides them
+  if(data.standings||data.groups){
+    const std=data.standings||data.groups||{};
+    Object.entries(std).forEach(([grp,teams])=>{
+      if(Array.isArray(teams))S.standings[grp]=teams;
+    });
+  } else {
+    updateStandings();
+  }
+}
+
+// ─── UI ─────────────────────────────────────────
+function switchTab(btn,name){
+  document.querySelectorAll('.tc').forEach(el=>el.classList.remove('act'));
+  document.querySelectorAll('.tbtn').forEach(el=>el.classList.remove('act'));
+  document.getElementById(`tc-${name}`).classList.add('act');
+  btn.classList.add('act');
+}
+
+function renderAll(){renderLB();renderBracket();renderGroups();renderSched();renderSetup();}
+
+function openCfg(){
+  document.getElementById('jwtIn').value=S.jwt||'';
+  document.getElementById('pwIn').value=S.pw||'';
+  document.getElementById('cfgModal').classList.add('open');
+}
+function closeCfg(){document.getElementById('cfgModal').classList.remove('open');}
+function saveCfg(){
+  S.jwt="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhMmFiOTE4OWFkMDI4MjY1YjU4NjdhYiIsImlhdCI6MTc4MTE4NDc5MiwiZXhwIjoxNzg4NDQyMzkyfQ.eQeczFG-Ncv82wUJjqbN5TkanhRzvOy0AcIwbqPF_dU";
+  // S.jwt=document.getElementById('jwtIn').value.trim();
+  S.pw=document.getElementById('pwIn').value;
+  saveS();closeCfg();
+  if(S.jwt)fetchLive();
+  else{document.getElementById('sDot').className='sdot off';document.getElementById('sTxt').textContent='Offline — static data';}
+}
+
+function toggleAdmin(){
+  if(S.adminMode){
+    S.adminMode=false;document.getElementById('abar').classList.add('hidden');
+    document.getElementById('adminToggleBtn').textContent='Admin';return;
+  }
+  if(S.pw){const p=prompt('Admin password:');if(p!==S.pw){alert('Incorrect');return;}}
+  S.adminMode=true;document.getElementById('abar').classList.remove('hidden');
+  document.getElementById('adminToggleBtn').textContent='Exit Admin';
+}
+
+function resetBracket(){
+  if(!confirm('Reset all results and bracket data? This cannot be undone.'))return;
+  S.bracket={};S.results={};S.standings={};saveS();renderAll();
+}
+
+function toggleTV(){
+  document.body.classList.toggle('tv');
+  if(document.documentElement.requestFullscreen&&!document.fullscreenElement)
+    document.documentElement.requestFullscreen().catch(()=>{});
+  else if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.shiftKey&&e.key==='A')toggleAdmin();
+  if(e.key==='F11'){e.preventDefault();toggleTV();}
+});
+
+// ─── INIT ───────────────────────────────────────
+loadS();renderAll();
+if(S.jwt){fetchLive();setInterval(fetchLive,5*60*1000);}
+</script>
+</body>
+</html>
